@@ -4,7 +4,9 @@ import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
 import android.os.Build
@@ -21,6 +23,8 @@ object PinnedNotification {
     private const val KEY_ENABLED = "pinned_notification"
     private const val REQ_TAP = 20
     private const val REQ_OPEN = 21
+    private const val REQ_DISMISS = 22
+    const val ACTION_UNPIN = "com.cjsdudwls1.colorinversion.UNPIN"
 
     fun isEnabled(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ENABLED, false)
@@ -92,6 +96,14 @@ object PinnedNotification {
                 ).build()
             )
             .setOngoing(true)
+            // Android 14+ 는 ongoing 알림도 밀어서 지울 수 있음 → 지우면 "상태바에 고정"을 끈 것으로 처리
+            .setDeleteIntent(
+                PendingIntent.getBroadcast(
+                    context, REQ_DISMISS,
+                    Intent(context, ToggleReceiver::class.java).setAction(ACTION_UNPIN),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
+            )
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
             .setCategory(Notification.CATEGORY_STATUS)

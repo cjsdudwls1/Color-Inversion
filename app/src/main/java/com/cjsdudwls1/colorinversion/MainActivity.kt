@@ -146,6 +146,8 @@ class MainActivity : Activity() {
         if (lastPermitted != null && lastPermitted != permitted) {
             // 권한이 바뀌면 이전 상황에서 남은 문구(예: "시스템 설정에서 바뀜")는 더 이상 맞지 않습니다.
             feedback.text = ""
+            // 위젯·고정 알림도 "설정 필요" ↔ 전환 버튼으로 바로 맞춥니다.
+            StatusSync.updateAll(this)
         }
         lastPermitted = permitted
 

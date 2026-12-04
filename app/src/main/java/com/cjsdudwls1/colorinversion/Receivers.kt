@@ -10,6 +10,10 @@ import android.widget.Toast
 /** 위젯·고정 알림에서 누른 전환 요청을 처리합니다. 화면을 띄우지 않습니다. */
 class ToggleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == PinnedNotification.ACTION_UNPIN) {
+            PinnedNotification.setEnabled(context, false)
+            return
+        }
         if (intent.action != ToggleActivity.ACTION_TOGGLE) return
         val result = Inversion.toggle(context)
         if (result !is Inversion.Result.Ok) {
