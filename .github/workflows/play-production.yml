@@ -1,0 +1,64 @@
+# 수동 실행 전용: 등록정보 텍스트(store/listing.md) 갱신 + alpha 에서 검증한 versionCode 를 프로덕션으로.
+# gh workflow run play-production.yml -f version_code=113 [-f listing=true] [-f dry_run=true]
+# 스크린샷은 건드리지 않는다(실기기 캡처 후 별도 갱신). 이 경로는 play-release.yml paths 에 없어 alpha 빌드를 돌리지 않는다.
+name: Play production
+on:
+  workflow_dispatch:
+    inputs:
+      version_code: { description: "프로덕션에 올릴 versionCode (alpha 에 있는 것)", required: true }
+      listing: { description: "store/listing.md 의 제목·설명으로 등록정보 갱신", default: "true" }
+      dry_run: { description: "true 면 validate 까지만 하고 commit 안 함", default: "false" }
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q google-auth requests
+      - env:
+          SA: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+          VC: ${{ inputs.version_code }}
+          LISTING: ${{ inputs.listing }}
+          DRY: ${{ inputs.dry_run }}
+        shell: python
+        run: |
+          import json, os, re, sys, time
+          from google.auth.transport.requests import AuthorizedSession
+          from google.oauth2 import service_account
+          PKG = "com.cjsdudwls1.colorinversion"; LANG = "ko-KR"
+          API = f"https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{PKG}"
+          h = AuthorizedSession(service_account.Credentials.from_service_account_info(
+              json.loads(os.environ["SA"]), scopes=["https://www.googleapis.com/auth/androidpublisher"]))
+          def req(m, url, ok_fail=False, **kw):
+              r = h.request(m, url, **kw)
+              print(m, url.split(PKG)[-1][:90], "->", r.status_code)
+              if r.status_code >= 400:
+                  print("BODY", " ".join(r.text.split())[:800])
+                  if not ok_fail: sys.exit(1)
+                  return None
+              return r.json() if r.content else {}
+          eid = req("POST", f"{API}/edits")["id"]; E = f"{API}/edits/{eid}"
+          cur = req("GET", f"{E}/listings/{LANG}", ok_fail=True) or {}
+          print("[현재] title:", cur.get("title"), "| short:", cur.get("shortDescription"), "| full 길이:", len(cur.get("fullDescription", "")))
+          if os.environ["LISTING"] == "true":
+              md = open("store/listing.md", encoding="utf-8").read()
+              sec = {k.strip(): v.strip() for k, v in re.findall(r"^## ([^\n]+)\n(.*?)(?=^## |\Z)", md, flags=re.S | re.M)}
+              title = next(v for k, v in sec.items() if k.startswith("앱 이름"))
+              short = next(v for k, v in sec.items() if k.startswith("간단한 설명"))
+              full = sec["자세한 설명"]
+              print("[새] title:", title, "| short:", short, f"({len(short)}자) | full {len(full)}자")
+              assert len(title) <= 30 and len(short) <= 80 and len(full) <= 4000 and "\n" not in short
+              req("PUT", f"{E}/listings/{LANG}", json={"language": LANG, "title": title,
+                  "shortDescription": short, "fullDescription": full})
+          notes = open("distribution/whatsnew/whatsnew-ko-KR", encoding="utf-8").read().strip()
+          vc = os.environ["VC"]
+          req("PUT", f"{E}/tracks/production", json={"track": "production", "releases": [{
+              "name": f"{vc} (1.1.0)", "versionCodes": [vc], "status": "completed",
+              "releaseNotes": [{"language": LANG, "text": notes}]}]})
+          req("POST", f"{E}:validate", ok_fail=True)
+          if os.environ["DRY"] == "true":
+              req("DELETE", E, ok_fail=True); print("dry run: commit 안 함"); sys.exit(0)
+          for i in range(4):  # validate/commit 500 은 재시도 (CLAUDE.md)
+              if req("POST", f"{E}:commit", ok_fail=True) is not None:
+                  print("committed"); sys.exit(0)
+              time.sleep(20 * (i + 1))
+          sys.exit("commit failed")
