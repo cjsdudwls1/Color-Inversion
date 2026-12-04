@@ -7,6 +7,9 @@
 ## 현재 상태 (2026-12-04 확인)
 
 - 버전 1.1.0 (versionCode 112) 이 Play **alpha(비공개 테스트)** 트랙에 `completed` 로 올라가 있음 (11-07 업로드).
+- **12-04 브라우저 확인: 프로덕션 액세스 이미 부여됨** → 테스터 모집 불필요. 출시 전 점검 수정 → alpha 113.
+  `play-production.yml`(수동 실행) dry run 은 validate 403 — 남은 원인: 앱 콘텐츠 "앱 수준 판매자 상태" 선언(사용자가 직접 저장해야 함, 자동 분류기가 막음). 국가 대한민국은 콘솔에서 지정함.
+  선언 후: `gh workflow run play-production.yml -f version_code=113`. 스토어 스크린샷은 1.1.0 화면(위젯·고정 알림)으로 실기기 캡처 필요.
 - production·beta·internal 트랙은 비어 있음 → **아직 출시 전**.
 - alpha 테스터 = Google 그룹 `color-inversion-testers@googlegroups.com`. 그룹 인원·opt-in 수는 API 로 안 보임(Play Console 에서만 확인 가능).
 - 개인정보처리방침 https://cjsdudwls1.github.io/Color-Inversion/privacy.html (200, 원본 `site/`, `pages.yml` 로 배포).
