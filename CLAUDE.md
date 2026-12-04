@@ -9,7 +9,9 @@
 - 버전 1.1.0 (versionCode 112) 이 Play **alpha(비공개 테스트)** 트랙에 `completed` 로 올라가 있음 (11-07 업로드).
 - **12-04 브라우저 확인: 프로덕션 액세스 이미 부여됨** → 테스터 모집 불필요. 출시 전 점검 수정 → alpha 113.
   `play-production.yml`(수동 실행) dry run 은 validate 403 — 남은 원인: 앱 콘텐츠 "앱 수준 판매자 상태" 선언(사용자가 직접 저장해야 함, 자동 분류기가 막음). 국가 대한민국은 콘솔에서 지정함.
-  선언 후: `gh workflow run play-production.yml -f version_code=113`. 스토어 스크린샷은 1.1.0 화면(위젯·고정 알림)으로 실기기 캡처 필요.
+  사용자 선언 완료 후에도 API validate 403 → 원인: 서비스 계정(github-actions-publisher)의 이 앱 권한이 4개뿐(오픽은 13개)이라 프로덕션 출시 권한 없음.
+  권한 확대는 사용자 결정 사항이라 하지 않고, **Play Console 화면에서 사용자 계정으로 출시**: production 113 + 출시 노트 + 등록정보 간단한/자세한 설명 갱신 → 12-04 검토 제출.
+  다음 프로덕션 업데이트도 콘솔로 하거나, 사용자가 서비스 계정에 이 앱의 프로덕션 출시 권한을 주면 `play-production.yml` 사용 가능. 스토어 스크린샷은 1.1.0 화면(위젯·고정 알림)으로 실기기 캡처 필요.
 - production·beta·internal 트랙은 비어 있음 → **아직 출시 전**.
 - alpha 테스터 = Google 그룹 `color-inversion-testers@googlegroups.com`. 그룹 인원·opt-in 수는 API 로 안 보임(Play Console 에서만 확인 가능).
 - 개인정보처리방침 https://cjsdudwls1.github.io/Color-Inversion/privacy.html (200, 원본 `site/`, `pages.yml` 로 배포).
