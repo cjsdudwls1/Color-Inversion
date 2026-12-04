@@ -1,0 +1,37 @@
+# 색상 반전 — 작업 맥락 (Claude 세션용)
+
+안드로이드 시스템 "색상 반전"을 버튼·빠른 설정 타일·위젯·고정 알림으로 켜고 끄는 초경량 앱.
+패키지 `com.cjsdudwls1.colorinversion`, Kotlin, 외부 라이브러리 없음. 기능·원리·테스트 표는 `README.md`.
+답변은 한국어로. 수치는 실제로 확인한 것만 말한다.
+
+## 현재 상태 (2026-12-04 확인)
+
+- 버전 1.1.0 (versionCode 112) 이 Play **alpha(비공개 테스트)** 트랙에 `completed` 로 올라가 있음 (11-07 업로드).
+- production·beta·internal 트랙은 비어 있음 → **아직 출시 전**.
+- alpha 테스터 = Google 그룹 `color-inversion-testers@googlegroups.com`. 그룹 인원·opt-in 수는 API 로 안 보임(Play Console 에서만 확인 가능).
+- 개인정보처리방침 https://cjsdudwls1.github.io/Color-Inversion/privacy.html (200, 원본 `site/`, `pages.yml` 로 배포).
+- 실기기(삼성 갤럭시) 테스트 미완료. 에뮬레이터(API 33) 검증만 있음 — README "실기기 체크리스트".
+
+## 출시까지 남은 일 (순서)
+
+1. **실기기 테스트**: README 체크리스트 7항목 + 위젯·고정 알림(1.1.0 추가분). 사용자 폰 + PC 의 adb 필요.
+2. **테스터 모집**: 개인 개발자 계정 조건 = 12명 이상이 14일 연속 opt-in → 프로덕션 신청 가능.
+   오픽 만능문장(voca 저장소 CLAUDE.md 5절)과 같은 네이버 카페 품앗이 방식. 카페 작업은 폰 연결된 로컬 PC 세션에서만.
+3. **프로덕션 신청** (Play Console, 사용자가 직접): 테스트 소감 질문 답변 초안은 Claude 가 작성.
+4. 심사 위험: 핵심 기능이 ADB 권한(WRITE_SECURE_SETTINGS)을 요구해 검토자가 토글을 못 해 볼 수 있음.
+   `store/listing.md` "앱 액세스" 문구로 설명해 둠. 반려되면 사유를 보고 대응.
+
+## 빌드·배포 (CI)
+
+- `.github/workflows/play-release.yml`: 기본 브랜치 `claude/modest-dijkstra-h8pkhw` 에 `app/**`, `gradle/**`, `tools/**`,
+  `distribution/whatsnew/**` 등이 push 되면 서명 AAB → `tools/play_upload.py` 로 alpha 자동 업로드. `versionCode = 100 + run_number`.
+  → **기본 브랜치에 앱 코드를 push 하면 바로 테스터에게 배포된다.**
+- 출시 노트 `distribution/whatsnew/whatsnew-ko-KR` 는 업데이트마다 갱신.
+- 업로드 함정(오픽 앱과 동일): r0adkll 쓰지 말 것, `changesNotSentForReview` 쓰지 말 것, validate/commit 500 은 재시도.
+- 시크릿: KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD, PLAY_SERVICE_ACCOUNT. 키·비밀번호는 절대 커밋 금지.
+- Play 상태(트랙·테스터 그룹)를 읽기 전용으로 보려면: 임시 브랜치에 서비스 계정으로 edits.insert → tracks/testers GET → edit DELETE
+  하는 워크플로를 올려 돌리고 브랜치 삭제 (12-04 에 이렇게 확인함).
+
+## Git
+
+- 기본 브랜치 `claude/modest-dijkstra-h8pkhw`. 커밋은 한국어 메시지.

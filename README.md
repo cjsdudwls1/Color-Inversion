@@ -65,7 +65,7 @@ Shizuku·LADB 같은 온디바이스 ADB 앱을 사용하면 휴대폰만으로 
 
 결과물: `app/build/outputs/apk/release/app-release.apk`
 
-미리 빌드된 APK: [`release/ColorInversion-1.0.1.apk`](release/ColorInversion-1.0.1.apk)
+미리 빌드된 APK: [`release/ColorInversion-1.0.1.apk`](release/ColorInversion-1.0.1.apk) (위젯·고정 알림이 없는 예전 버전. 최신 1.1.0 은 Play 비공개 테스트로 배포)
 (업로드 키로 서명돼 있습니다. 예전 1.0.0(debug 키 서명)이 설치돼 있으면 서명이 달라 업데이트가 안 되니 먼저 삭제하세요. 빌드 시 루트에 `keystore.properties`가 없으면 debug 키로 서명됩니다.)
 
 ## 설치
