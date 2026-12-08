@@ -1,0 +1,69 @@
+# 수동 실행 전용: 스토어 등록정보(ko-KR 제목·간단한/자세한 설명·스크린샷·그래픽 이미지)만 갱신한다. 트랙(앱 버전)은 건드리지 않는다.
+# gh workflow run play-listing.yml [-f dry_run=true]
+# 원본: store/listing.md("앱 이름"·"간단한 설명"·"자세한 설명" 절), store/phone-*.png(1080x1920, 2~8장), store/feature-1024x500.png
+# 이 파일 경로는 play-release.yml 의 paths 에 없어서 push 해도 alpha 빌드가 돌지 않는다. 서비스 계정이 이 앱의 등록정보 수정·validate 는 됨(12-08 확인).
+name: Play listing
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run: { description: "true 면 validate 까지만 하고 commit 안 함", default: "false" }
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q google-auth requests
+      - env:
+          SA: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+          DRY: ${{ inputs.dry_run }}
+        shell: python
+        run: |
+          import glob, json, os, re, sys, time
+          from google.auth.transport.requests import AuthorizedSession
+          from google.oauth2 import service_account
+          PKG = "com.cjsdudwls1.colorinversion"; LANG = "ko-KR"
+          API = f"https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{PKG}"
+          UP = f"https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/{PKG}"
+          h = AuthorizedSession(service_account.Credentials.from_service_account_info(
+              json.loads(os.environ["SA"]), scopes=["https://www.googleapis.com/auth/androidpublisher"]))
+          def req(m, url, ok_fail=False, **kw):
+              r = h.request(m, url, **kw)
+              print(m, url.split(PKG)[-1][:90], "->", r.status_code)
+              if r.status_code >= 400:
+                  print("BODY", " ".join(r.text.split())[:800])
+                  if not ok_fail: sys.exit(1)
+                  return None
+              return r.json() if r.content else {}
+          md = open("store/listing.md", encoding="utf-8").read()
+          sec = {k.strip(): v.strip() for k, v in re.findall(r"^## ([^\n]+)\n(.*?)(?=^## |\Z)", md, flags=re.S | re.M)}
+          title = next(v for k, v in sec.items() if k.startswith("앱 이름"))
+          short = next(v for k, v in sec.items() if k.startswith("간단한 설명"))
+          full = sec["자세한 설명"]
+          assert "\n" not in short
+          shots = sorted(glob.glob("store/phone-*.png"))
+          print("[새] title:", title, "| short:", short, f"({len(short)}자) | full {len(full)}자 | 스크린샷 {len(shots)}장")
+          assert len(title) <= 30 and len(short) <= 80 and len(full) <= 4000 and 2 <= len(shots) <= 8
+          eid = req("POST", f"{API}/edits")["id"]
+          E = f"{API}/edits/{eid}"; EU = f"{UP}/edits/{eid}"
+          cur = req("GET", f"{E}/listings/{LANG}", ok_fail=True) or {}
+          print("[현재] title:", cur.get("title"), "| short:", cur.get("shortDescription"), "| full 길이:", len(cur.get("fullDescription", "")))
+          req("PUT", f"{E}/listings/{LANG}", json={"language": LANG, "title": title,
+              "shortDescription": short, "fullDescription": full})
+          req("DELETE", f"{E}/listings/{LANG}/phoneScreenshots")
+          for f in shots:
+              with open(f, "rb") as fh:
+                  req("POST", f"{EU}/listings/{LANG}/phoneScreenshots?uploadType=media", data=fh, headers={"Content-Type": "image/png"})
+          req("DELETE", f"{E}/listings/{LANG}/featureGraphic")
+          with open("store/feature-1024x500.png", "rb") as fh:
+              req("POST", f"{EU}/listings/{LANG}/featureGraphic?uploadType=media", data=fh, headers={"Content-Type": "image/png"})
+          for t in ["phoneScreenshots", "featureGraphic"]:
+              print(f"[edit 안] {t}:", len((req("GET", f"{E}/listings/{LANG}/{t}") or {}).get("images", [])), "장")
+          if req("POST", f"{E}:validate", ok_fail=True) is None:
+              req("DELETE", E, ok_fail=True); sys.exit("validate 실패: 위 BODY 확인")
+          if os.environ["DRY"] == "true":
+              req("DELETE", E, ok_fail=True); print("dry run: commit 안 함"); sys.exit(0)
+          for i in range(4):  # validate/commit 500 은 재시도 (CLAUDE.md)
+              if req("POST", f"{E}:commit", ok_fail=True) is not None:
+                  print("committed"); sys.exit(0)
+              time.sleep(20 * (i + 1))
+          sys.exit("commit failed")

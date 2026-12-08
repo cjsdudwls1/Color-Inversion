@@ -1,4 +1,4 @@
-"""Play 스토어용 아이콘(512x512)과 그래픽 이미지(1024x500)를 런처 아이콘 벡터와 같은 모양으로 그립니다.
+"""Play 스토어용 아이콘(512x512)을 런처 아이콘 벡터와 같은 모양으로 그립니다. (feature() 는 예전 단색 그래픽)
 
     python store/make_graphics.py
 """
@@ -41,4 +41,6 @@ def feature() -> None:
 
 if __name__ == "__main__":
     icon()
-    feature()
+    # 그래픽 이미지(feature-1024x500.png)와 스크린샷(phone-*.png)은 2026-12-08 부터
+    # 헤드리스 Chrome 으로 만든다(사용자 PC C:\Users\NT751\tools\store-gen).
+    # 예전 단색 그래픽이 필요할 때만 feature() 를 직접 호출한다.
