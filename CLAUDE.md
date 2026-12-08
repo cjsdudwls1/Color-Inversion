@@ -4,27 +4,29 @@
 패키지 `com.cjsdudwls1.colorinversion`, Kotlin, 외부 라이브러리 없음. 기능·원리·테스트 표는 `README.md`.
 답변은 한국어로. 수치는 실제로 확인한 것만 말한다.
 
-## 현재 상태 (2026-12-04 확인)
+## 현재 상태 (2026-12-08 확인)
 
+- **공개 출시됨**: 12-08 Play API 로 production 트랙에 113 "113 (1.1.0)" 확인. 로그인 없이 스토어 페이지 열림(설치 버튼),
+  Play 검색(hl=ko, gl=KR) "색상 반전"·"색상반전"·"색반전" 모두 4위. 사용자 목표는 "다른 사람 폰에서 검색하면 나오는 것" → 달성.
+- 자동 테스트: `.tapflow/run-tests.sh` (Windows PC 에뮬레이터 + tapflow, 먼저 `tapflow start`). 12-08 전체 통과(플로우 9종·시스템 값 확인 5회·크래시 0).
+- 아래는 12-04 까지의 기록.
 - 버전 1.1.0 (versionCode 112) 이 Play **alpha(비공개 테스트)** 트랙에 `completed` 로 올라가 있음 (11-07 업로드).
 - **12-04 브라우저 확인: 프로덕션 액세스 이미 부여됨** → 테스터 모집 불필요. 출시 전 점검 수정 → alpha 113.
   `play-production.yml`(수동 실행) dry run 은 validate 403 — 남은 원인: 앱 콘텐츠 "앱 수준 판매자 상태" 선언(사용자가 직접 저장해야 함, 자동 분류기가 막음). 국가 대한민국은 콘솔에서 지정함.
   사용자 선언 완료 후에도 API validate 403 → 원인: 서비스 계정(github-actions-publisher)의 이 앱 권한이 4개뿐(오픽은 13개)이라 프로덕션 출시 권한 없음.
   권한 확대는 사용자 결정 사항이라 하지 않고, **Play Console 화면에서 사용자 계정으로 출시**: production 113 + 출시 노트 + 등록정보 간단한/자세한 설명 갱신 → 12-04 검토 제출.
   다음 프로덕션 업데이트도 콘솔로 하거나, 사용자가 서비스 계정에 이 앱의 프로덕션 출시 권한을 주면 `play-production.yml` 사용 가능. 스토어 스크린샷은 1.1.0 화면(위젯·고정 알림)으로 실기기 캡처 필요.
-- production·beta·internal 트랙은 비어 있음 → **아직 출시 전**.
 - alpha 테스터 = Google 그룹 `color-inversion-testers@googlegroups.com`. 그룹 인원·opt-in 수는 API 로 안 보임(Play Console 에서만 확인 가능).
 - 개인정보처리방침 https://cjsdudwls1.github.io/Color-Inversion/privacy.html (200, 원본 `site/`, `pages.yml` 로 배포).
 - 실기기(삼성 갤럭시) 테스트 미완료. 에뮬레이터(API 33) 검증만 있음 — README "실기기 체크리스트".
 
-## 출시까지 남은 일 (순서)
+## 남은 일 (선택)
 
+출시는 끝났다. 테스터 모집·프로덕션 신청은 더 필요 없다.
 1. **실기기 테스트**: README 체크리스트 7항목 + 위젯·고정 알림(1.1.0 추가분). 사용자 폰 + PC 의 adb 필요.
-2. **테스터 모집**: 개인 개발자 계정 조건 = 12명 이상이 14일 연속 opt-in → 프로덕션 신청 가능.
-   오픽 만능문장(voca 저장소 CLAUDE.md 5절)과 같은 네이버 카페 품앗이 방식. 카페 작업은 폰 연결된 로컬 PC 세션에서만.
-3. **프로덕션 신청** (Play Console, 사용자가 직접): 테스트 소감 질문 답변 초안은 Claude 가 작성.
-4. 심사 위험: 핵심 기능이 ADB 권한(WRITE_SECURE_SETTINGS)을 요구해 검토자가 토글을 못 해 볼 수 있음.
-   `store/listing.md` "앱 액세스" 문구로 설명해 둠. 반려되면 사유를 보고 대응.
+2. 스토어 스크린샷을 1.1.0 화면(위젯·고정 알림)으로 갱신.
+3. 정책 위험: 핵심 기능이 ADB 권한(WRITE_SECURE_SETTINGS)을 요구한다. `store/listing.md` "앱 액세스" 문구로 설명해 둠.
+   Play 에서 정책 메일이 오면 사유를 보고 대응.
 
 ## 빌드·배포 (CI)
 
