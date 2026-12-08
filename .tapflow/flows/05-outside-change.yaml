@@ -1,0 +1,6 @@
+name: ci-05-시스템에서 바꾸면 앱 상태가 따라옴
+appId: com.cjsdudwls1.colorinversion
+tags: [colorinversion, outside]
+steps:
+  - launchApp
+  - assertVisible: { label: "켜짐", timeout: 15 }

@@ -1,0 +1,15 @@
+name: ci-01-권한 없이 실행하면 설정 안내
+appId: com.cjsdudwls1.colorinversion
+tags: [colorinversion, no-permission]
+steps:
+  - clearState
+  - launchApp
+  - assertVisible: "현재 상태"
+  - assertVisible: "처음 한 번만 설정해 주세요"
+  - assertVisible: "처음 한 번만 아래 설정을 마치면 사용할 수 있어요"
+  - tapOn: { id: "com.cjsdudwls1.colorinversion:id/toggle" }
+  - assertVisible: "3단계 · PC에서 명령 한 줄 실행"
+  - scroll: { direction: up, until: "처음 한 번 설정이 필요합니다" }
+  - scroll: { until: "설정 완료 확인" }
+  - tapOn: "설정 완료 확인"
+  - scroll: { direction: up, until: "아직 권한이 확인되지 않았습니다" }

@@ -1,0 +1,9 @@
+name: ci-03-버튼으로 켜기
+appId: com.cjsdudwls1.colorinversion
+tags: [colorinversion, granted]
+steps:
+  - launchApp
+  - assertVisible: "꺼짐"
+  - tapOn: { id: "com.cjsdudwls1.colorinversion:id/toggle" }
+  - assertVisible: "색상 반전을 켰습니다"
+  - assertVisible: "켜짐"

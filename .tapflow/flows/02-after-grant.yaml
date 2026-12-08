@@ -1,0 +1,8 @@
+name: ci-02-권한 부여 후 안내 사라짐
+appId: com.cjsdudwls1.colorinversion
+tags: [colorinversion, granted]
+steps:
+  - launchApp
+  - assertNotVisible: "처음 한 번만 설정해 주세요"
+  - assertVisible: "꺼짐"
+  - assertVisible: "버튼을 누르면 바로 전환됩니다"

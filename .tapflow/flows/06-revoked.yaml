@@ -1,0 +1,9 @@
+name: ci-06-권한 취소 후 버튼은 설정 안내로
+appId: com.cjsdudwls1.colorinversion
+tags: [colorinversion, revoked]
+steps:
+  - launchApp
+  - tapOn: { id: "com.cjsdudwls1.colorinversion:id/toggle" }
+  - assertVisible: "3단계 · PC에서 명령 한 줄 실행"
+  - scroll: { direction: up, until: "처음 한 번 설정이 필요합니다" }
+  - assertVisible: "꺼짐"

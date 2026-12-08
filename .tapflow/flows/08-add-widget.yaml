@@ -1,0 +1,8 @@
+name: ci-08-홈 화면 위젯 추가 요청
+appId: com.cjsdudwls1.colorinversion
+tags: [colorinversion, granted, v110]
+steps:
+  - launchApp
+  - scroll: { until: "홈 화면에 위젯 추가" }
+  - tapOn: "홈 화면에 위젯 추가"
+  - assertVisible: { label: "Add to home screen", timeout: 15 }

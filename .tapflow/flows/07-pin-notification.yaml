@@ -1,0 +1,11 @@
+name: ci-07-상태바 고정 알림 켜기
+appId: com.cjsdudwls1.colorinversion
+tags: [colorinversion, granted, v110]
+steps:
+  - launchApp
+  - scroll: { until: { id: "com.cjsdudwls1.colorinversion:id/switchPinNotif" } }
+  - tapOn: { id: "com.cjsdudwls1.colorinversion:id/switchPinNotif" }
+  - tapOn: { label: "Allow", exact: true, timeout: 15 }
+    expect:
+      appear:
+        - { id: "com.cjsdudwls1.colorinversion:id/switchPinNotif", checked: true }

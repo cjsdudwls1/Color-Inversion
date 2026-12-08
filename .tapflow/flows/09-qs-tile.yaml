@@ -1,0 +1,10 @@
+name: ci-09-빠른 설정 패널을 내려 타일 탭
+appId: com.cjsdudwls1.colorinversion
+tags: [colorinversion, granted, tile]
+steps:
+  - launchApp
+  - swipe: { from: [0.5, 0.01], to: [0.5, 0.75], durationMs: 400 }
+  - swipe: { from: [0.5, 0.05], to: [0.5, 0.85], durationMs: 400 }
+  - tapOn: { label: "색상 반전, ", timeout: 15 }
+  - pressButton: back
+  - pressButton: back

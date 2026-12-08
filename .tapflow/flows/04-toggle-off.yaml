@@ -1,0 +1,9 @@
+name: ci-04-버튼으로 끄기
+appId: com.cjsdudwls1.colorinversion
+tags: [colorinversion, granted]
+steps:
+  - launchApp
+  - assertVisible: "켜짐"
+  - tapOn: { id: "com.cjsdudwls1.colorinversion:id/toggle" }
+  - assertVisible: "색상 반전을 껐습니다"
+  - assertVisible: "꺼짐"
