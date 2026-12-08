@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run: { description: "true 면 validate 까지만 하고 commit 안 함", default: "false" }
+      images: { description: "false 면 텍스트(제목·설명)만 갱신", default: "true" }
 jobs:
   listing:
     runs-on: ubuntu-latest
@@ -16,6 +17,7 @@ jobs:
       - env:
           SA: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
           DRY: ${{ inputs.dry_run }}
+          IMAGES: ${{ inputs.images }}
         shell: python
         run: |
           import glob, json, os, re, sys, time
@@ -49,15 +51,16 @@ jobs:
           print("[현재] title:", cur.get("title"), "| short:", cur.get("shortDescription"), "| full 길이:", len(cur.get("fullDescription", "")))
           req("PUT", f"{E}/listings/{LANG}", json={"language": LANG, "title": title,
               "shortDescription": short, "fullDescription": full})
-          req("DELETE", f"{E}/listings/{LANG}/phoneScreenshots")
-          for f in shots:
-              with open(f, "rb") as fh:
-                  req("POST", f"{EU}/listings/{LANG}/phoneScreenshots?uploadType=media", data=fh, headers={"Content-Type": "image/png"})
-          req("DELETE", f"{E}/listings/{LANG}/featureGraphic")
-          with open("store/feature-1024x500.png", "rb") as fh:
-              req("POST", f"{EU}/listings/{LANG}/featureGraphic?uploadType=media", data=fh, headers={"Content-Type": "image/png"})
-          for t in ["phoneScreenshots", "featureGraphic"]:
-              print(f"[edit 안] {t}:", len((req("GET", f"{E}/listings/{LANG}/{t}") or {}).get("images", [])), "장")
+          if os.environ["IMAGES"] == "true":
+              req("DELETE", f"{E}/listings/{LANG}/phoneScreenshots")
+              for f in shots:
+                  with open(f, "rb") as fh:
+                      req("POST", f"{EU}/listings/{LANG}/phoneScreenshots?uploadType=media", data=fh, headers={"Content-Type": "image/png"})
+              req("DELETE", f"{E}/listings/{LANG}/featureGraphic")
+              with open("store/feature-1024x500.png", "rb") as fh:
+                  req("POST", f"{EU}/listings/{LANG}/featureGraphic?uploadType=media", data=fh, headers={"Content-Type": "image/png"})
+              for t in ["phoneScreenshots", "featureGraphic"]:
+                  print(f"[edit 안] {t}:", len((req("GET", f"{E}/listings/{LANG}/{t}") or {}).get("images", [])), "장")
           if req("POST", f"{E}:validate", ok_fail=True) is None:
               req("DELETE", E, ok_fail=True); sys.exit("validate 실패: 위 BODY 확인")
           if os.environ["DRY"] == "true":
